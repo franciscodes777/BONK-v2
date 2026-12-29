@@ -1,0 +1,38 @@
+{
+  "name": "bonk-v2",
+  "version": "1.0.0",
+  "description": "jh# BONK-v2",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/franciscodes777/BONK-v2.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/franciscodes777/BONK-v2/issues"
+  },
+  "homepage": "https://github.com/franciscodes777/BONK-v2#readme",
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.32.1",
+    "@solana/spl-token": "^0.4.15"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.2.0",
+    "@types/chai": "^5.2.3",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^26.6.12",
+    "chai": "^6.3.0",
+    "mocha": "^11.8.2",
+    "ts-mocha": "^11.1.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,18 @@
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+bonk_v2 = "AFE3pdTH5J4fd95Q11UGf29SJRxPhd6vn39cPeFxhp88"
+
+[programs.localnet]
+bonk_v2 = "AsymJnTDEyrVerziGEEbDtcD1DdCDmzmeXoCUUAEAJLT"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
