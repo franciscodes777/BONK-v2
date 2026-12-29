@@ -5,7 +5,7 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-bonk_v2 = "AFE3pdTH5J4fd95Q11UGf29SJRxPhd6vn39cPeFxhp88"
+bonk_v2 = "AsymJnTDEyrVerziGEEbDtcD1DdCDmzmeXoCUUAEAJLT"
 
 [programs.localnet]
 bonk_v2 = "AsymJnTDEyrVerziGEEbDtcD1DdCDmzmeXoCUUAEAJLT"
