@@ -30,18 +30,20 @@ describe("BONK v2", function () {
   const admin = provider.wallet.publicKey;
 
   const ADMIN = new PublicKey(
-    "5norFyEWJh2waUXa1tjxnixHxFvgYFBRabzBexdcYbj7"
+    "9NJ7kLPWbp9xVM4e4rwyoQhLgEYFmLUhGhCbCJJNXyiY"
   );
 
   const TOKEN_DECIMALS = 5;
 
   // Amounts are raw token units with 5 decimals.
   const LEGACY_USER_BALANCE = 10_000_000;
-  const MIGRATION_RESERVE = 5_000_000;
+  const MIGRATION_RESERVE = 15_000_000;
   const SUCCESSFUL_MIGRATION = 1_000_000;
 
-  const MIGRATION_ALLOCATION_CAP =
-    3_500_000_000_000_000_000;
+  // Keep this as BN: it exceeds JavaScript's safe integer range.
+  const MIGRATION_ALLOCATION_CAP = new anchor.BN(
+    "3500000000000000000"
+  );
 
   const user = Keypair.generate();
   const unauthorized = Keypair.generate();
@@ -108,17 +110,24 @@ describe("BONK v2", function () {
     const delay = timestamp * 1000 - Date.now();
 
     if (delay > 0) {
-      await new Promise((resolve) => setTimeout(resolve, delay + 1000));
+      await new Promise((resolve) =>
+        setTimeout(resolve, delay + 1000)
+      );
     }
   }
 
   async function mintAllocation(
     allocation: any,
-    amount: number,
+    amount: anchor.BN | string | number,
     destination: PublicKey
   ) {
+    const rawAmount =
+      amount instanceof anchor.BN
+        ? amount
+        : new anchor.BN(amount.toString());
+
     return methods
-      .mintAllocation(allocation, new anchor.BN(amount.toString()))
+      .mintAllocation(allocation, rawAmount)
       .accounts({
         authority: admin,
         tokenState,
@@ -156,7 +165,6 @@ describe("BONK v2", function () {
     await fundWallet(user.publicKey);
     await fundWallet(unauthorized.publicKey);
 
-    // Derive BONK v2 program addresses.
     [tokenState] = PublicKey.findProgramAddressSync(
       [Buffer.from("token_state")],
       program.programId
@@ -177,7 +185,6 @@ describe("BONK v2", function () {
       program.programId
     );
 
-    // Create the old BONK mint with the required matching decimals.
     legacyMint = await createMint(
       provider.connection,
       payer,
@@ -186,7 +193,6 @@ describe("BONK v2", function () {
       TOKEN_DECIMALS
     );
 
-    // The new mint is initialized and controlled by the program.
     newMintKeypair = Keypair.generate();
     newMint = newMintKeypair.publicKey;
 
@@ -325,7 +331,7 @@ describe("BONK v2", function () {
     await expectFailure(
       mintAllocation(
         { migration: {} },
-        MIGRATION_ALLOCATION_CAP + 1,
+        MIGRATION_ALLOCATION_CAP.add(new anchor.BN(1)),
         vault
       ),
       "AllocationExceeded"
@@ -379,6 +385,8 @@ describe("BONK v2", function () {
   });
 
   it("rejects migration when the reserve is insufficient without burning old tokens", async function () {
+    await waitUntil(startTime);
+
     const oldBefore = await getAccount(
       provider.connection,
       userLegacy
@@ -394,7 +402,6 @@ describe("BONK v2", function () {
       userLegacy
     );
 
-    // The failed transaction must not burn the user's old tokens.
     expect(oldAfter.amount).to.equal(oldBefore.amount);
   });
 
@@ -418,8 +425,6 @@ describe("BONK v2", function () {
   });
 
   it("migrates old BONK tokens into an equal amount of BONK v2", async function () {
-    await waitUntil(startTime);
-
     const oldBefore = await getAccount(
       provider.connection,
       userLegacy
@@ -481,7 +486,7 @@ describe("BONK v2", function () {
         })
         .signers([unauthorized])
         .rpc(),
-      "has_one"
+      "ConstraintHasOne"
     );
   });
 

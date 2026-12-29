@@ -6,7 +6,7 @@ use anchor_spl::token::{
 
 declare_id!("AsymJnTDEyrVerziGEEbDtcD1DdCDmzmeXoCUUAEAJLT");
 
-const ADMIN: Pubkey = pubkey!("5norFyEWJh2waUXa1tjxnixHxFvgYFBRabzBexdcYbj7");
+const ADMIN: Pubkey = pubkey!("9NJ7kLPWbp9xVM4e4rwyoQhLgEYFmLUhGhCbCJJNXyiY");
 
 const TOKEN_DECIMALS: u8 = 5;
 
@@ -28,10 +28,6 @@ const TREASURY_ALLOCATION: u64 = 300_000_000_000_000_000;
 #[program]
 pub mod bonk_v2 {
     use super::*;
-
-    // --------------------------------------------------
-    // INITIALIZE BONK V2 TOKEN
-    // --------------------------------------------------
 
     pub fn initialize_token(ctx: Context<InitializeToken>) -> Result<()> {
         require_keys_eq!(
@@ -66,10 +62,6 @@ pub mod bonk_v2 {
 
         Ok(())
     }
-
-    // --------------------------------------------------
-    // MINT ALLOCATION
-    // --------------------------------------------------
 
     pub fn mint_allocation(
         ctx: Context<MintAllocation>,
@@ -172,8 +164,6 @@ pub mod bonk_v2 {
             BonkError::AllocationExceeded
         );
 
-        // Copy the bump before the CPI to avoid borrowing TokenState
-        // while the allocation counters are being updated.
         let bump = [state.mint_authority_bump];
 
         let signer_seeds: &[&[u8]] = &[
@@ -215,10 +205,6 @@ pub mod bonk_v2 {
 
         Ok(())
     }
-
-    // --------------------------------------------------
-    // INITIALIZE MIGRATION
-    // --------------------------------------------------
 
     pub fn initialize_migration(
         ctx: Context<InitializeMigration>,
@@ -278,10 +264,6 @@ pub mod bonk_v2 {
 
         Ok(())
     }
-
-    // --------------------------------------------------
-    // MIGRATE OLD TOKENS TO NEW TOKENS
-    // --------------------------------------------------
 
     pub fn migrate(ctx: Context<Migrate>, amount: u64) -> Result<()> {
         require!(amount > 0, BonkError::ZeroAmount);
@@ -357,10 +339,6 @@ pub mod bonk_v2 {
         Ok(())
     }
 
-    // --------------------------------------------------
-    // EXTEND MIGRATION
-    // --------------------------------------------------
-
     pub fn extend_migration(ctx: Context<ManageMigration>) -> Result<()> {
         let migration = &mut ctx.accounts.migration;
 
@@ -392,10 +370,6 @@ pub mod bonk_v2 {
 
         Ok(())
     }
-
-    // --------------------------------------------------
-    // FINALIZE MIGRATION
-    // --------------------------------------------------
 
     pub fn finalize_migration(ctx: Context<FinalizeMigration>) -> Result<()> {
         let now = Clock::get()?.unix_timestamp;
@@ -604,6 +578,7 @@ pub struct Migrate<'info> {
     )]
     pub migration: Account<'info, MigrationState>,
 
+    #[account(mut)]
     pub legacy_mint: Account<'info, Mint>,
     pub new_mint: Account<'info, Mint>,
 
