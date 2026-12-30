@@ -6,6 +6,10 @@ use anchor_spl::token::{
 
 declare_id!("AsymJnTDEyrVerziGEEbDtcD1DdCDmzmeXoCUUAEAJLT");
 
+#[cfg(feature = "production")]
+const ADMIN: Pubkey = pubkey!("54SvAgoXir6Q5iMmsK4zYiMGEKw1RtqJGgsq53pjURLE");
+
+#[cfg(not(feature = "production"))]
 const ADMIN: Pubkey = pubkey!("9NJ7kLPWbp9xVM4e4rwyoQhLgEYFmLUhGhCbCJJNXyiY");
 
 const TOKEN_DECIMALS: u8 = 5;
